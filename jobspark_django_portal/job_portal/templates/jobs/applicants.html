@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Applicants — {{ job.title }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1"><i class="bi bi-people"></i> Applicants</h3>
+      <p class="text-muted mb-0">{{ job.title }} &mdash; {{ applications|length }} application(s)</p>
+    </div>
+    <a href="{% url 'recruiter_dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Dashboard</a>
+  </div>
+  <!-- Status filter -->
+  <div class="mb-3">
+    <a href="?" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %} me-1">All</a>
+    {% for val, label in STATUS_CHOICES %}
+    <a href="?status={{ val }}" class="btn btn-sm {% if status_filter == val %}btn-primary{% else %}btn-outline-secondary{% endif %} me-1">{{ label }}</a>
+    {% endfor %}
+  </div>
+  {% for app in applications %}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-4">
+      <div class="row align-items-center">
+        <div class="col">
+          <h6 class="fw-bold mb-1">{{ app.applicant.get_full_name|default:app.applicant.username }}</h6>
+          <p class="text-muted small mb-1"><i class="bi bi-envelope"></i> {{ app.applicant.email }} {% if app.applicant.phone %}&nbsp;·&nbsp;<i class="bi bi-telephone"></i> {{ app.applicant.phone }}{% endif %}</p>
+          {% if app.applicant.skills %}<p class="text-muted small mb-1"><i class="bi bi-tools"></i> {{ app.applicant.skills }}</p>{% endif %}
+          <p class="text-muted small mb-0"><i class="bi bi-clock"></i> Applied {{ app.applied_at|timesince }} ago</p>
+          {% if app.cover_letter %}
+          <div class="mt-2 p-2 bg-light rounded small">
+            <strong>Cover Letter:</strong><br>{{ app.cover_letter|truncatechars:200 }}
+          </div>
+          {% endif %}
+        </div>
+        <div class="col-md-3 text-md-end">
+          <span class="badge fs-6 mb-2 {% if app.status == 'shortlisted' %}bg-success{% elif app.status == 'rejected' %}bg-danger{% elif app.status == 'interview' %}bg-info{% elif app.status == 'offered' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ app.get_status_display }}</span>
+          <div>
+            {% if app.resume_snapshot %}
+            <a href="{{ app.resume_snapshot.url }}" class="btn btn-sm btn-outline-primary mb-1" target="_blank"><i class="bi bi-file-earmark"></i> Resume</a>
+            {% endif %}
+            <a href="{% url 'update_application_status' app.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Update Status</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 d-block mb-2"></i>No applications yet.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

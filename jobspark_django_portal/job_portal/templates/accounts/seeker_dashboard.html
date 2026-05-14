@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — JobSpark{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1"><i class="bi bi-speedometer2"></i> My Dashboard</h3>
+      <p class="text-muted mb-0">Welcome back, {{ user.first_name|default:user.username }}!</p>
+    </div>
+    <a href="{% url 'job_list' %}" class="btn btn-primary"><i class="bi bi-search"></i> Browse Jobs</a>
+  </div>
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-primary">{{ total_applied }}</div>
+        <div class="small text-muted">Total Applied</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-warning">{{ pending }}</div>
+        <div class="small text-muted">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-success">{{ shortlisted }}</div>
+        <div class="small text-muted">Shortlisted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-danger">{{ rejected }}</div>
+        <div class="small text-muted">Rejected</div>
+      </div>
+    </div>
+  </div>
+  <!-- Resume Alert -->
+  {% if not user.resume %}
+  <div class="alert alert-warning mb-4">
+    <i class="bi bi-exclamation-triangle"></i> Your profile has no resume. <a href="{% url 'profile' %}" class="fw-bold">Upload one now</a> to speed up applications.
+  </div>
+  {% endif %}
+  <!-- Applications -->
+  <h5 class="fw-bold mb-3">My Applications</h5>
+  {% for app in applications %}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-4">
+      <div class="row align-items-center">
+        <div class="col">
+          <h6 class="fw-bold mb-1"><a href="{% url 'job_detail' app.job.pk %}" class="text-dark text-decoration-none">{{ app.job.title }}</a></h6>
+          <p class="text-muted small mb-1"><i class="bi bi-building"></i> {{ app.job.recruiter.company_name|default:app.job.recruiter.username }} &nbsp;·&nbsp; <i class="bi bi-geo-alt"></i> {{ app.job.location }}</p>
+          <small class="text-muted"><i class="bi bi-clock"></i> Applied {{ app.applied_at|timesince }} ago</small>
+        </div>
+        <div class="col-md-3 text-md-end">
+          <span class="badge fs-6 {% if app.status == 'shortlisted' or app.status == 'offered' %}bg-success{% elif app.status == 'rejected' or app.status == 'withdrawn' %}bg-danger{% elif app.status == 'interview' %}bg-info{% else %}bg-secondary{% endif %}">
+            {{ app.get_status_display }}
+          </span>
+          {% if app.status == 'pending' %}
+          <div class="mt-2">
+            <form method="POST" action="{% url 'withdraw_application' app.pk %}" onsubmit="return confirm('Withdraw this application?')">
+              {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Withdraw</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-clipboard fs-1 d-block mb-2"></i>
+    No applications yet. <a href="{% url 'job_list' %}">Browse jobs to apply!</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

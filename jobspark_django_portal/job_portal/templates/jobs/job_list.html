@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs — JobSpark{% endblock %}
+{% block content %}
+<div class="bg-light py-4 border-bottom">
+  <div class="container">
+    <h2 class="fw-bold mb-3"><i class="bi bi-briefcase"></i> Browse Jobs</h2>
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Keyword</label>
+        {{ form.q }}
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold small">Location</label>
+        {{ form.location }}
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold small">Job Type</label>
+        {{ form.job_type }}
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold small">Experience</label>
+        {{ form.experience_level }}
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0"><strong>{{ total_count }}</strong> jobs found</p>
+    <a href="{% url 'job_list' %}" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
+  </div>
+  {% for job in page_obj %}
+  <div class="card border-0 shadow-sm mb-3 job-list-item">
+    <div class="card-body p-4">
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <div class="company-avatar">{{ job.recruiter.company_name|first|upper|default:"C" }}</div>
+        </div>
+        <div class="col">
+          <div class="d-flex align-items-start justify-content-between">
+            <div>
+              <h5 class="fw-bold mb-1"><a href="{% url 'job_detail' job.pk %}" class="text-dark text-decoration-none">{{ job.title }}</a></h5>
+              <p class="text-muted small mb-2"><i class="bi bi-building"></i> {{ job.recruiter.company_name|default:job.recruiter.username }} &nbsp;·&nbsp; <i class="bi bi-geo-alt"></i> {{ job.location }}</p>
+              <div>
+                <span class="badge bg-primary-subtle text-primary me-1">{{ job.get_job_type_display }}</span>
+                <span class="badge bg-secondary-subtle text-secondary me-1">{{ job.get_experience_level_display }}</span>
+                {% if job.category %}<span class="badge bg-info-subtle text-info">{{ job.category.name }}</span>{% endif %}
+              </div>
+              <div class="mt-2">{% for skill in job.skills_list %}<span class="badge bg-light text-secondary border me-1">{{ skill }}</span>{% if forloop.counter >= 4 %}{% if not forloop.last %}<span class="text-muted small">+more</span>{% endif %}{% break %}{% endif %}{% endfor %}</div>
+            </div>
+            <div class="text-end">
+              <div class="text-primary fw-bold"><i class="bi bi-currency-rupee"></i>{{ job.get_salary_display_text }}</div>
+              <small class="text-muted">{{ job.created_at|timesince }} ago</small>
+              <div class="mt-2"><a href="{% url 'job_detail' job.pk %}" class="btn btn-sm btn-outline-primary">View &amp; Apply</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="text-center py-5">
+    <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+    <h5 class="text-muted">No jobs match your search.</h5>
+    <a href="{% url 'job_list' %}" class="btn btn-outline-primary mt-2">Clear Filters</a>
+  </div>
+  {% endfor %}
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">Previous</a></li>{% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}
